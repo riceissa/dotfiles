@@ -2,6 +2,9 @@ browser "firefox --new-tab %u"
 suppress-first-reload yes
 cleanup-on-quit no
 
+# Turn this on to view errors about URLs that no longer work
+# error-log "~/.newsboat/error.log"
+
 unbind-key j
 unbind-key k
 bind-key j down "all"
