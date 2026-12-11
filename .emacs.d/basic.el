@@ -34,41 +34,27 @@
 ;; of the time. I'm not sure why.
 (editorconfig-mode 1)
 
-
-;; Make C-w work as in Bash.
-;; This still doesn't work exactly like in bash, since bash seems to
-;; care about all whitespace characters, whereas this only cares about
-;; the space character.
+;; Make C-w work like in Bash: kill back to the previous whitespace.
+;; With an active region, kill the region instead (Emacs's usual C-w).
 ;; To get the old behavior of Emacs's C-w, you can use C-x C-x C-w
-;; (i.e., activate the region between point and the last mark, then
-;; kill it).
-(global-set-key (kbd "C-w")
-                '(lambda () (interactive)
-                   (if (region-active-p)
-                       (kill-region (region-beginning) (region-end))
-                     (my-smart-zap-back-to-whitespace))))
+;; (i.e., activate the region between point and the last mark, then kill
+;; it). This code and some of this comment was written by Claude Opus
+;; 5.5.
+(defun my-unix-word-rubout ()
+  "Kill back to the previous whitespace, like C-w in Bash."
+  (interactive)
+  (let ((end (point)))
+    (skip-chars-backward " \t\n")   ; 1. back over any whitespace
+    (skip-chars-backward "^ \t\n")  ; 2. back over the word (^ = "not")
+    (kill-region end (point))))
 
-(defun my-smart-zap-back-to-whitespace ()
-  "Kill back to, but not including the previous whitespace,
-in a smart sort of way like C-w in bash."
-  (kill-region (point)
-               ;; so this next part needs to find the whitespace location
-               (progn
-                 (let ((original-line-beginning (line-beginning-position)))
-                   (if (equal (string (preceding-char)) " ")
-                       ;; the previous char is space
-                       (progn
-                         (re-search-backward "[^ ]" nil t 1)
-                         (search-backward " ")
-                         (forward-char)
-                         (goto-char (max (point) original-line-beginning)))
-                     ;; the previous char is non-space, so just
-                     ;; kill back to previous space
-                     (progn
-                       (search-backward " ")
-                       (forward-char)
-                       (goto-char (max (point) original-line-beginning))))))))
+(defun my-kill-region-or-word-rubout ()
+  (interactive)
+  (if (use-region-p)
+      (kill-region (region-beginning) (region-end))
+    (my-unix-word-rubout)))
 
+(global-set-key (kbd "C-w") #'my-kill-region-or-word-rubout)
 
 ;; hunspell provides better spelling suggestions in my opinion.
 ;; To get hunspell on Windows, first install
