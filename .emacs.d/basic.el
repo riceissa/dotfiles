@@ -78,7 +78,7 @@ in a smart sort of way like C-w in bash."
 ;; are for aspell but it's very similar). Once hunspell is
 ;; installed, the configuration below should automatically work.
 ;; Also it is kind of bizarre that Emacs (which in all other areas
-;; eschews the Unix philosophy) is that one that needs
+;; eschews the Unix philosophy) is the one that needs
 ;; an external program to do spell checking, whereas Vim comes
 ;; with its own (very excellent -- way better than hunspell)
 ;; spell checker.
