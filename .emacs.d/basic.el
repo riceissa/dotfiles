@@ -44,8 +44,8 @@
   "Kill back to the previous whitespace, like C-w in Bash."
   (interactive)
   (let ((end (point)))
-    (skip-chars-backward " \t\n")   ; 1. back over any whitespace
-    (skip-chars-backward "^ \t\n")  ; 2. back over the word (^ = "not")
+    (skip-chars-backward " \t\n\r")   ; 1. back over any whitespace
+    (skip-chars-backward "^ \t\n\r")  ; 2. back over the word (^ = "not")
     (kill-region end (point))))
 
 (defun my-kill-region-or-word-rubout ()
