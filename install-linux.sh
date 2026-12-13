@@ -113,7 +113,7 @@ fi
 if [ -n "$install_emacs" ]; then
     mkdir -p ~/.emacs.d
     ln -sv "$(pwd)/.emacs.d/init.el" ~/.emacs.d/init.el
-    ln -sv "$(pwd)/.emacs.d/basic.el" ~/.emacs.d/basic.el
+    ln -sv "$(pwd)/.emacs.d/common.el" ~/.emacs.d/common.el
     ln -sv "$(pwd)/.emacs.d/spaced-inbox.el" ~/.emacs.d/spaced-inbox.el
 
     # Vim and Hunspell both have pretty much the same spell file format (one

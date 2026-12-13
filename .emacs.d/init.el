@@ -10,7 +10,7 @@
 (setq font-height 110)
 (set-face-attribute 'default nil :font font-name :height font-height)
 
-(load "~/.emacs.d/basic.el" t)
+(load "~/.emacs.d/common.el" t)
 
 (setopt org-agenda-files '("~/todo.org" "~/tasks.org"))
 (setopt org-clock-mode-line-total 'today)
