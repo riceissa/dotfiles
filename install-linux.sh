@@ -138,28 +138,49 @@ if [ -n "$install_git" ]; then
     ln -sv "$(pwd)/.cvsignore" ~/.cvsignore
 fi
 
-if [ -n "$install_git_diff_highlight" ]; then
-    search_result="$(find /usr -type f -name "diff-highlight" 2>/dev/null)"
-    result_count=0
-    # When counting lines with wc -l, even an empty output will be considered
-    # to have 1 line, so we need to first check whether the output is empty or
-    # not, and only if the output is non-empty do we count the lines.
-    if [ -n "$search_result" ]; then
-        result_count=$(echo "$search_result" | wc -l)
-    fi
-    if [ "$result_count" -eq 1 ]; then
-        echo "diff-highlight found; we are going to create a symlink and make it executable."
-        echo "Need to become root in order to do this:"
-        sudo ln -sv "$search_result" /usr/local/bin/diff-highlight
-        sudo chmod +x "$search_result"
-    elif [ "$result_count" -eq 0 ]; then
-        echo "diff-highlight not found; not going to create a symlink."
+# Most of this block was written by Claude Opus 5.5.
+if [[ -n $install_git_diff_highlight ]]; then
+    if ! command -v git >/dev/null; then
+        echo "git isn't installed; skipping installation of diff-highlight"
     else
-        echo "Multiple files named diff-highlight were found; since we can't figure out"
-        echo "which one is the real one, we are not going to create a symlink,"
-        echo "but here are the files we found so you can figure out which one"
-        echo "is the real diff-highlight:"
-        echo "$search_result"
+        dest=/usr/local/bin/diff-highlight
+        prebuilt=/usr/share/git-core/contrib/diff-highlight   # Fedora and similar: ready to run
+        src_dir=/usr/share/doc/git/contrib/diff-highlight     # Debian/Ubuntu: source + Makefile
+
+        if [[ -x $prebuilt ]]; then
+            # Fedora-style: just link to the packaged executable.
+            if [[ -L $dest && $(readlink -- "$dest") == "$prebuilt" ]]; then
+                echo "diff-highlight is already linked at $dest."
+            else
+                echo "Linking $prebuilt to $dest (needs root)."
+                sudo ln -sfnv -- "$prebuilt" "$dest"
+            fi
+
+        elif [[ -f $src_dir/Makefile ]]; then
+            # Debian-style: build a private copy so apt upgrades can't break it.
+            if [[ -f $dest && ! -L $dest && -x $dest ]]; then
+                echo "diff-highlight is already installed at $dest."
+            elif ! command -v make >/dev/null; then
+                echo "make isn't installed, so diff-highlight can't be built (try: sudo apt install make)."
+            else
+                build_dir=$(mktemp -d)
+                cp -r -- "$src_dir/." "$build_dir"
+
+                if make -B -C "$build_dir"; then
+                    echo "Installing diff-highlight to $dest (needs root)."
+                    # Remove an old symlink so we replace the link, not the file it points to.
+                    [[ -L $dest ]] && sudo rm -f -- "$dest"
+                    sudo install -m 755 -- "$build_dir/diff-highlight" "$dest"
+                else
+                    echo "Building diff-highlight failed; not installing it."
+                fi
+
+                rm -rf -- "$build_dir"
+            fi
+
+        else
+            echo "Couldn't find diff-highlight in $prebuilt or its source in $src_dir; skipping."
+        fi
     fi
 fi
 
